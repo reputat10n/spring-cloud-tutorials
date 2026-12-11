@@ -1,0 +1,36 @@
+{
+  "completedAt": "2026-12-10T10:34:20.8860985+08:00",
+  "core": {
+    "gateway": "UP",
+    "user8081": "UP",
+    "user8083": "UP",
+    "order": "UP",
+    "gatewayOrderCall": "UP",
+    "sampledUserPorts": [
+      8081,
+      8083,
+      8081,
+      8083,
+      8081,
+      8083,
+      8081,
+      8083
+    ],
+    "distinctUserPorts": [
+      8081,
+      8083
+    ],
+    "effectiveRoutes": [
+      "dynamic-user-route-v2",
+      "user-service-route",
+      "order-service-route"
+    ],
+    "nacosServerStatus": "UP",
+    "dynamicRouteCount": 1
+  },
+  "optional": {
+    "trafficLab": "UNAVAILABLE",
+    "streamLab": "UNAVAILABLE",
+    "spanCollector": "UNAVAILABLE"
+  }
+}

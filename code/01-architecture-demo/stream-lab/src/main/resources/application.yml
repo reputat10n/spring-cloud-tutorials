@@ -1,0 +1,56 @@
+server:
+  port: ${SERVER_PORT:8097}
+
+spring:
+  application:
+    name: stream-lab
+  datasource:
+    url: jdbc:h2:mem:stream_lab;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  sql:
+    init:
+      mode: always
+  cloud:
+    function:
+      definition: orderEventConsumer;auditOrderConsumer
+    stream:
+      default-binder: kafka
+      output-bindings: orderEventProducer-out-0
+      bindings:
+        orderEventProducer-out-0:
+          destination: order-events
+          content-type: application/json
+          producer:
+            partition-count: 3
+        orderEventConsumer-in-0:
+          destination: order-events
+          group: order-processing-group
+          content-type: application/json
+          consumer:
+            max-attempts: 3
+        auditOrderConsumer-in-0:
+          destination: order-events
+          group: order-audit-group
+          content-type: application/json
+      kafka:
+        binder:
+          brokers: ${KAFKA_BROKERS:127.0.0.1:9092}
+          auto-create-topics: true
+        bindings:
+          orderEventConsumer-in-0:
+            consumer:
+              enable-dlq: true
+              dlq-name: order-events-dlq
+    kafka:
+      bootstrap-servers: ${KAFKA_BROKERS:127.0.0.1:9092}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,bindings
+  endpoint:
+    health:
+      show-details: always

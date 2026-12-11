@@ -1,0 +1,2 @@
+loadbalancer-lab:
+  strategy: random

@@ -1,0 +1,30 @@
+server:
+  port: ${SERVER_PORT:8091}
+
+spring:
+  application:
+    name: config-lab
+  config:
+    import:
+      - "optional:nacos:config-lab.yaml?group=DEFAULT_GROUP&refreshEnabled=true"
+  cloud:
+    nacos:
+      config:
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+        namespace: ${NACOS_NAMESPACE:}
+        group: DEFAULT_GROUP
+        file-extension: yaml
+        refresh-enabled: true
+        timeout: 5000
+        max-retry: 3
+        config-long-poll-timeout: 30000
+        config-retry-time: 3000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always

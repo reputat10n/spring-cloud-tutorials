@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: observability-collector
+  namespace: spring-cloud-demo
+  labels:
+    app: observability-collector
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: observability-collector
+  template:
+    metadata:
+      labels:
+        app: observability-collector
+    spec:
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: collector
+          image: spring-cloud-demo/observability-collector:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 9411
+          env:
+            - name: SERVER_PORT
+              value: "9411"
+            - name: JAVA_TOOL_OPTIONS
+              value: "-XX:MaxRAMPercentage=75.0 -XX:+UseG1GC"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: http
+            initialDelaySeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: http
+            initialDelaySeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: observability-collector
+  namespace: spring-cloud-demo
+spec:
+  selector:
+    app: observability-collector
+  ports:
+    - name: http
+      port: 9411
+      targetPort: http

@@ -1,0 +1,16 @@
+DROP TABLE IF EXISTS tcc_order_log;
+DROP TABLE IF EXISTS orders;
+
+CREATE TABLE orders (
+    order_no VARCHAR(64) PRIMARY KEY,
+    amount DECIMAL(19, 2) NOT NULL,
+    status VARCHAR(32) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE tcc_order_log (
+    xid VARCHAR(128) PRIMARY KEY,
+    order_no VARCHAR(64) NOT NULL,
+    amount DECIMAL(19, 2) NOT NULL,
+    status VARCHAR(32) NOT NULL
+);

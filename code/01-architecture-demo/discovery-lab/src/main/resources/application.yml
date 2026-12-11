@@ -1,0 +1,29 @@
+server:
+  port: ${SERVER_PORT:8090}
+
+spring:
+  application:
+    name: discovery-lab
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+        namespace: ${NACOS_NAMESPACE:}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+        cluster-name: ${NACOS_CLUSTER_NAME:SH}
+        register-enabled: true
+        ephemeral: true
+        naming-load-cache-at-start: true
+        metadata:
+          zone: shanghai
+          version: v1
+          owner: tutorial
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,discovery
+  endpoint:
+    health:
+      show-details: always

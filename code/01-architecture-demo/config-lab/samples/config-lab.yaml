@@ -1,0 +1,6 @@
+demo:
+  greeting: hello-v1
+  timeout: 3s
+  feature-enabled: true
+  release: v1
+  max-retries: 5

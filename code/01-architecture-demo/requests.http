@@ -1,0 +1,258 @@
+### 直接访问用户服务
+GET http://localhost:8081/users/1
+
+### 直接访问订单服务（订单服务会通过 OpenFeign 调用用户服务）
+GET http://localhost:8082/orders/1001
+
+### 通过 Gateway 访问用户服务
+GET http://localhost:8080/api/users/1
+
+### 通过 Gateway 访问订单服务
+GET http://localhost:8080/api/orders/1001
+
+### 查看用户服务健康状态
+GET http://localhost:8081/actuator/health
+
+### 查看订单服务健康状态
+GET http://localhost:8082/actuator/health
+
+### 查看 Nacos Discovery 实验配置
+GET http://localhost:8090/lab/properties
+
+### 查看 Nacos 客户端状态
+GET http://localhost:8090/lab/server-status
+
+### 查看当前配置分组中的服务列表
+GET http://localhost:8090/lab/services
+
+### 通过 Spring Cloud DiscoveryClient 查询实例
+GET http://localhost:8090/lab/discovery/user-service
+
+### 通过 Nacos NamingService 查询实例
+GET http://localhost:8090/lab/registry/user-service
+
+### 通过 Nacos NamingService 按集群查询实例
+GET http://localhost:8090/lab/registry/user-service?clusterName=DEFAULT
+
+### 注册持久化实例
+POST http://localhost:8090/lab/manual-instances/manual-service?port=9099&ephemeral=false&version=persistent-v1
+
+### 注册临时实例
+POST http://localhost:8090/lab/manual-instances/manual-ephemeral-service?port=9098&ephemeral=true&version=ephemeral-v1
+
+### 注册到独立分组
+POST http://localhost:8090/lab/manual-instances/grouped-service?port=9097&ephemeral=true&group=LAB_GROUP&version=lab-v1
+
+### 查询默认分组
+GET http://localhost:8090/lab/registry/grouped-service
+
+### 查询 LAB_GROUP 分组
+GET http://localhost:8090/lab/registry/grouped-service?group=LAB_GROUP
+
+### 注销持久化实例
+DELETE http://localhost:8090/lab/manual-instances/manual-service?port=9099&ephemeral=false&clusterName=SH
+### 第三篇：查看当前动态配置
+GET http://localhost:8091/config-lab/current
+
+### 查看 Nacos Config 关键配置
+GET http://localhost:8091/config-lab/properties
+
+### 读取 Nacos 原始配置
+GET http://localhost:8091/config-lab/raw
+
+### 发布配置（示例内容按 config-lab/samples/config-lab.yaml 修改）
+POST http://localhost:8091/config-lab/publish
+Content-Type: application/json
+
+{
+  "dataId": "config-lab.yaml",
+  "group": "DEFAULT_GROUP",
+  "type": "yaml",
+  "content": "demo:\n  greeting: hello-v1\n  timeout: 3s\n  feature-enabled: true\n  release: v1\n  max-retries: 5\n"
+}
+
+### 查看动态刷新次数
+GET http://localhost:8091/config-lab/refresh-count
+
+### 删除配置
+DELETE http://localhost:8091/config-lab/config?dataId=config-lab.yaml&group=DEFAULT_GROUP
+### 第四篇：查看 Nacos 动态路由定义
+GET http://localhost:8080/gateway-lab/routes
+
+### 查看 Gateway 当前生效的全部路由定义
+GET http://localhost:8080/gateway-lab/effective-routes
+
+### 查看动态路由与 Nacos 状态
+GET http://localhost:8080/gateway-lab/status
+
+### 新增或更新动态用户路由
+POST http://localhost:8080/gateway-lab/routes
+Content-Type: application/json
+
+{
+  "id": "dynamic-user-route",
+  "uri": "lb://user-service",
+  "predicates": [
+    {
+      "name": "Path",
+      "args": {
+        "_genkey_0": "/dynamic/users/**"
+      }
+    }
+  ],
+  "filters": [
+    {
+      "name": "StripPrefix",
+      "args": {
+        "_genkey_0": "1"
+      }
+    }
+  ],
+  "order": 0,
+  "enabled": true
+}
+
+### 通过动态路由访问用户服务
+GET http://localhost:8080/dynamic/users/1
+
+### 删除动态路由
+DELETE http://localhost:8080/gateway-lab/routes/dynamic-user-route
+
+### 从 Nacos 强制重载动态路由
+POST http://localhost:8080/gateway-lab/reload
+### 第五篇：观察 Feign 代理和请求头传播
+GET http://localhost:8082/feign-lab/echo
+X-Trace-Id: trace-05-001
+X-Tenant-Id: tenant-a
+
+### 模拟下游 500（ErrorDecoder 映射为 502，不重试）
+GET http://localhost:8082/feign-lab/fail?status=500
+
+### 模拟 503 后恢复（前两次失败，第三次成功）
+GET http://localhost:8082/feign-lab/retry?key=demo-retry&failures=2
+
+### 模拟重试耗尽（最大尝试 3 次）
+GET http://localhost:8082/feign-lab/retry?key=exhaust-demo&failures=5
+
+### 模拟读取超时（read-timeout=800ms）
+GET http://localhost:8082/feign-lab/delay?millis=1200
+
+### 直接查看下游 Header 回显
+GET http://localhost:8081/lab/feign/echo
+X-Trace-Id: trace-direct
+X-Tenant-Id: tenant-a
+X-Feign-Lab: direct-test
+### 第六篇：查看 LoadBalancer 实例供应结果
+GET http://localhost:8093/lb/instances
+
+### 查看当前 LoadBalancer 策略与实现类
+GET http://localhost:8093/lb/runtime
+
+### 连续执行 10 次实例选择（默认轮询）
+GET http://localhost:8093/lb/choose?count=10
+
+### 指定其他服务名查看实例
+GET http://localhost:8093/lb/instances?serviceId=order-service
+
+### 连续执行 50 次实例选择（随机 Profile）
+GET http://localhost:8093/lb/choose?count=50
+
+### 连续执行 100 次实例选择（加权 Profile）
+GET http://localhost:8093/lb/choose?count=100
+### 第七篇：Sentinel QPS 限流批量实验
+GET http://localhost:8094/traffic/sentinel/flow/batch?count=10
+
+### 修改 Sentinel QPS 阈值
+POST http://localhost:8094/traffic/sentinel/flow/rule?qps=2
+
+### Sentinel 异常比例熔断批量实验
+GET http://localhost:8094/traffic/sentinel/degrade/batch?failures=6&successes=2
+
+### 重置 Sentinel 熔断规则
+POST http://localhost:8094/traffic/sentinel/degrade/reset
+
+### Resilience4j 熔断批量实验
+GET http://localhost:8094/traffic/resilience/circuit/batch?count=6&fail=true
+
+### Resilience4j RateLimiter 批量实验
+GET http://localhost:8094/traffic/resilience/rate-limit/batch?count=6
+
+### Resilience4j Bulkhead 并发实验
+GET http://localhost:8094/traffic/resilience/bulkhead/batch?count=6&delayMs=400
+
+### Resilience4j Retry 实验
+GET http://localhost:8094/traffic/resilience/retry
+
+### 查看 Resilience4j 当前状态
+GET http://localhost:8094/traffic/resilience/status
+
+### 重置 Resilience4j 熔断状态
+POST http://localhost:8094/traffic/resilience/reset
+### 第八篇：查看 Seata 订单状态和 TCC 日志数量
+GET http://localhost:18095/seata/state
+
+### 查看账户可用余额和冻结余额
+GET http://localhost:18096/accounts/balance
+
+### Seata TCC 正常提交
+POST http://localhost:18095/seata/orders?amount=100&failAfterDebit=false
+
+### Seata TCC 余额不足回滚
+POST http://localhost:18095/seata/orders?amount=10000&failAfterDebit=false
+
+### Seata TCC 扣款后业务异常回滚
+POST http://localhost:18095/seata/orders?amount=50&failAfterDebit=true
+
+### 查看订单列表
+GET http://localhost:18095/seata/orders
+### 第九篇：查看 Kafka Topic 和分区
+GET http://localhost:8097/stream/kafka/topics
+
+### 发布正常订单事件
+POST http://localhost:8097/stream/orders?orderId=order-2001&amount=120&fail=false
+
+### 查询事件消费结果（替换 eventId）
+GET http://localhost:8097/stream/events/{eventId}
+
+### 重放同一事件验证幂等（替换 eventId）
+POST http://localhost:8097/stream/replay/{eventId}
+
+### 发布失败事件
+POST http://localhost:8097/stream/orders?orderId=order-fail-1&amount=10&fail=true
+
+### 查看 DLQ 消息
+GET http://localhost:8097/stream/kafka/dlq?limit=10
+
+### 查看已处理消息总数
+GET http://localhost:8097/stream/state
+### 第十篇：Order -> User 可观测调用
+GET http://localhost:18082/observability/orders/2
+
+### 查询 Trace Span 树（替换 traceId）
+GET http://localhost:9411/api/v2/spans/summary?traceId={traceId}
+
+### 查看 Order Prometheus 指标
+GET http://localhost:18082/actuator/prometheus
+
+### 查看 User Prometheus 指标
+GET http://localhost:18081/actuator/prometheus
+
+### 清空 Span Collector
+DELETE http://localhost:9411/api/v2/spans
+### 第十一篇：User Service Liveness
+GET http://localhost:8081/actuator/health/liveness
+
+### User Service Readiness
+GET http://localhost:8081/actuator/health/readiness
+
+### Order Service Liveness
+GET http://localhost:8082/actuator/health/liveness
+
+### Order Service Readiness
+GET http://localhost:8082/actuator/health/readiness
+
+### Gateway Liveness
+GET http://localhost:8080/actuator/health/liveness
+
+### Gateway Readiness
+GET http://localhost:8080/actuator/health/readiness

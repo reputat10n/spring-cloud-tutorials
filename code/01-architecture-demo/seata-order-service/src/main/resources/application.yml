@@ -1,0 +1,49 @@
+server:
+  port: ${SERVER_PORT:8095}
+
+spring:
+  application:
+    name: seata-order-service
+  datasource:
+    url: jdbc:h2:mem:seata_order;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  sql:
+    init:
+      mode: always
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+        register-enabled: true
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 2000
+            read-timeout: 5000
+
+seata:
+  enabled: true
+  application-id: seata-order-service
+  tx-service-group: demo_tx_group
+  enable-auto-data-source-proxy: false
+  service:
+    vgroup-mapping:
+      demo_tx_group: default
+    grouplist:
+      default: ${SEATA_SERVER_ADDR:127.0.0.1:8091}
+  registry:
+    type: file
+  config:
+    type: file
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always

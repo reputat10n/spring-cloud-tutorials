@@ -1,0 +1,85 @@
+services:
+  nacos:
+    image: nacos/nacos-server:v3.3.0
+    container_name: sca-nacos
+    environment:
+      MODE: standalone
+      NACOS_AUTH_ENABLE: "false"
+    ports:
+      - "8849:8080"
+      - "8848:8848"
+      - "9848:9848"
+    restart: unless-stopped
+
+  observability-collector:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        JAR_FILE: observability-collector/target/observability-collector-1.0.0.jar
+    image: spring-cloud-demo/observability-collector:1.0.0
+    container_name: sca-observability-collector
+    ports:
+      - "9411:9411"
+    environment:
+      SERVER_PORT: "9411"
+    restart: unless-stopped
+
+  user-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        JAR_FILE: user-service/target/user-service-1.0.0.jar
+    image: spring-cloud-demo/user-service:1.0.0
+    container_name: sca-user-service
+    ports:
+      - "8081:8081"
+    environment:
+      SERVER_PORT: "8081"
+      NACOS_SERVER_ADDR: nacos:8848
+      MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: http://observability-collector:9411/api/v2/spans
+    depends_on:
+      - nacos
+      - observability-collector
+    restart: unless-stopped
+
+  order-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        JAR_FILE: order-service/target/order-service-1.0.0.jar
+    image: spring-cloud-demo/order-service:1.0.0
+    container_name: sca-order-service
+    ports:
+      - "8082:8082"
+    environment:
+      SERVER_PORT: "8082"
+      NACOS_SERVER_ADDR: nacos:8848
+      MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: http://observability-collector:9411/api/v2/spans
+    depends_on:
+      - nacos
+      - user-service
+      - observability-collector
+    restart: unless-stopped
+
+  gateway-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        JAR_FILE: gateway-service/target/gateway-service-1.0.0.jar
+    image: spring-cloud-demo/gateway-service:1.0.0
+    container_name: sca-gateway-service
+    ports:
+      - "8080:8080"
+    environment:
+      SERVER_PORT: "8080"
+      NACOS_SERVER_ADDR: nacos:8848
+      GATEWAY_ROUTE_DATA_ID: gateway-routes.json
+    depends_on:
+      - nacos
+      - user-service
+      - order-service
+    restart: unless-stopped

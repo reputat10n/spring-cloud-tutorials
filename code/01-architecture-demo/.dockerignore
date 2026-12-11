@@ -1,0 +1,8 @@
+.git
+.idea
+**/src/test
+**/target/test-classes
+**/target/classes
+**/target/maven-status
+**/target/generated-sources
+**/target/surefire-reports

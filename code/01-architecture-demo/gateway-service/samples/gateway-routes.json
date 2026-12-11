@@ -1,0 +1,24 @@
+[
+  {
+    "id": "dynamic-user-route",
+    "uri": "lb://user-service",
+    "predicates": [
+      {
+        "name": "Path",
+        "args": {
+          "_genkey_0": "/dynamic/users/**"
+        }
+      }
+    ],
+    "filters": [
+      {
+        "name": "StripPrefix",
+        "args": {
+          "_genkey_0": "1"
+        }
+      }
+    ],
+    "order": 0,
+    "enabled": true
+  }
+]

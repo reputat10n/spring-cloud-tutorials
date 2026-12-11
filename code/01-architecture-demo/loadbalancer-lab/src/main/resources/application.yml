@@ -1,0 +1,33 @@
+server:
+  port: ${SERVER_PORT:8093}
+
+spring:
+  application:
+    name: loadbalancer-lab
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+        register-enabled: true
+    loadbalancer:
+      cache:
+        enabled: true
+        ttl: ${LB_CACHE_TTL:3s}
+      clients:
+        user-service:
+          health-check:
+            initial-delay: 1s
+            interval: 2s
+
+loadbalancer-lab:
+  service-id: ${LB_SERVICE_ID:user-service}
+  strategy: ${LB_STRATEGY:round-robin}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
